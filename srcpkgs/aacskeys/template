@@ -1,0 +1,50 @@
+# Template file for 'aacskeys'
+pkgname=aacskeys
+version=0.4.0e
+revision=1
+_dmo_version=dmo7
+hostmakedepends="premake3 openjdk8"
+makedepends="openssl-devel"
+short_desc="Library and program for retrieving decryption keys for HD discs"
+maintainer="classabbyamp <void@placeviolette.net>"
+license="Public Domain"
+homepage="http://cyberside.net.ee/ripping/BD_DeviceKeys"
+distfiles="https://archive.deb-multimedia.org/pool/main/a/aacskeys/aacskeys_${version}.orig.tar.gz
+ https://archive.deb-multimedia.org/pool/main/a/aacskeys/aacskeys_${version}-${_dmo_version}.diff.gz"
+checksum="d9ee6332ae545f93f17f16438c352c98ad2ee019929bc0e6743dcedb23df7f34
+ c4e08ee99d7ed8777a6915d1615f6f0af7a5df874172d1ce73d9b497f336737c"
+skip_extraction="aacskeys_${version}-${_dmo_version}.diff.gz"
+
+post_extract() {
+	vsrcextract "aacskeys_${version}-${_dmo_version}.diff.gz"
+}
+
+pre_patch() {
+	patch -Np1 <"aacskeys_${version}-${_dmo_version}.diff"
+}
+
+post_patch() {
+	vsed -i -e 's,/usr/local/ssl,/usr,g' premake.lua
+	vsed -i -e 's,/usr/lib/jvm/java-6-sun,/usr/lib/jvm/openjdk8,g' premake.lua
+	vsed -i -e 's,@premake,@premake3,g' Makefile
+}
+
+do_configure() {
+	make -B Makefile
+}
+
+do_build() {
+	make
+}
+
+do_install() {
+	vmkdir usr/lib
+	vmkdir usr/share/dumphd
+	vcopy "lib/linux/*.so" usr/lib
+	ln -s ../../lib/libaacskeys.so "${DESTDIR}/usr/share/dumphd/libaacskeys.so"
+
+	vbin bin/linux/aacskeys
+
+	vinstall "${FILESDIR}/HostKeyCertificate.txt" 0644 usr/share/aacskeys
+	vinstall "${FILESDIR}/ProcessingDeviceKeysSimple.txt" 0644 usr/share/aacskeys
+}
