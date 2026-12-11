@@ -1,0 +1,20 @@
+# Template file for 'premake3'
+pkgname=premake3
+version=3.7
+revision=1
+_commit=1d3651e96bcb5b8dc95e71303daf56b30aa2a6df
+short_desc="Simple build configuration and project generation tool using lua"
+maintainer="classabbyamp <void@placeviolette.net>"
+license="BSD-3-Clause"
+homepage="https://premake.github.io"
+distfiles="https://github.com/premake/premake-3.x/archive/${_commit}.tar.gz"
+checksum=ab3c2b06b2d40834e3dbd8e0aa9ecbf80b5cfa7eb7678985fdb5e59389f06c18
+
+do_build() {
+	make
+}
+
+do_install() {
+	vbin bin/premake premake3
+	vlicense LICENSE.txt
+}
